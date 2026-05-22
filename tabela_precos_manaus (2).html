@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Preços">
+<title>Tabela de Preços</title>
+<style>
+:root {
+  --bg: #0f0f11;
+  --surface: #1c1c1e;
+  --surface2: #2c2c2e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f2f2f7;
+  --muted: #8e8e93;
+  --muted2: #48484a;
+  --accent: #d4f84a;
+  --samsung: #4b9ef8;
+  --samsung-bg: rgba(75,158,248,0.13);
+  --motorola: #4cd964;
+  --motorola-bg: rgba(76,217,100,0.12);
+  --xiaomi: #ff6b3d;
+  --xiaomi-bg: rgba(255,107,61,0.12);
+  --apple: #c7c7cc;
+  --apple-bg: rgba(199,199,204,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, 'SF Pro Display', 'SF Pro Text', Helvetica, sans-serif;
+  min-height: 100vh;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 24px);
+}
+
+/* HEADER */
+.header {
+  padding: calc(env(safe-area-inset-top, 20px) + 16px) 20px 0;
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0;
+}
+.header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+.header h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+.header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.saved { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(212,248,74,0.15); color: var(--accent); opacity: 0; transition: opacity 0.3s; white-space: nowrap; margin-top: 4px; }
+.saved.on { opacity: 1; }
+
+/* TABS */
+.tabs { display: flex; gap: 7px; padding: 10px 0 0; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; font-size: 12px; font-weight: 600;
+  padding: 6px 14px; border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: transparent; color: var(--muted);
+  cursor: pointer; -webkit-appearance: none;
+  font-family: -apple-system, sans-serif;
+}
+.tab.a-all   { background: var(--accent); color: #111; border-color: var(--accent); }
+.tab.a-samsung  { background: var(--samsung-bg); color: var(--samsung); border-color: rgba(75,158,248,0.35); }
+.tab.a-motorola { background: var(--motorola-bg); color: var(--motorola); border-color: rgba(76,217,100,0.3); }
+.tab.a-xiaomi   { background: var(--xiaomi-bg); color: var(--xiaomi); border-color: rgba(255,107,61,0.3); }
+.tab.a-apple    { background: var(--apple-bg); color: var(--apple); border-color: rgba(199,199,204,0.25); }
+
+/* CONTENT */
+.content { padding: 16px 16px 0; display: flex; flex-direction: column; gap: 12px; }
+
+/* CARD */
+.card { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.card.hidden { display: none; }
+
+.card-title {
+  padding: 9px 14px; font-size: 10px; font-weight: 700;
+  letter-spacing: 0.07em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 7px;
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.b-samsung  .card-title { background: var(--samsung-bg);  color: var(--samsung); }
+.b-samsung  .dot { background: var(--samsung); }
+.b-motorola .card-title { background: var(--motorola-bg); color: var(--motorola); }
+.b-motorola .dot { background: var(--motorola); }
+.b-xiaomi   .card-title { background: var(--xiaomi-bg);   color: var(--xiaomi); }
+.b-xiaomi   .dot { background: var(--xiaomi); }
+.b-apple    .card-title { background: var(--apple-bg);    color: var(--apple); }
+.b-apple    .dot { background: var(--apple); }
+
+.row-wrap { border-top: 1px solid var(--border); }
+.row-top { padding: 11px 14px 4px; }
+.row-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.row-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); }
+.cell { background: var(--surface2); padding: 9px 12px 10px; }
+.cell-label { font-size: 9px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted2); margin-bottom: 5px; }
+.cell input {
+  width: 100%; background: transparent; border: none;
+  border-bottom: 1px solid var(--border2);
+  color: var(--text); font-family: 'SF Mono', 'Courier New', monospace;
+  font-size: 15px; font-weight: 500; padding: 1px 0 4px;
+  outline: none; -webkit-appearance: none;
+}
+.cell input:focus { border-bottom-color: var(--accent); color: var(--accent); }
+
+.hint { margin: 8px 16px 4px; font-size: 11px; color: var(--muted2); display: flex; align-items: center; gap: 6px; }
+.hint-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+.footer { margin: 16px 16px 0; font-size: 10px; color: var(--muted2); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <h1>Tabela de Preços</h1>
+      <p>Assistência Técnica · Manaus, AM</p>
+    </div>
+    <div class="saved" id="saved">Salvo ✓</div>
+  </div>
+  <div class="tabs">
+    <button class="tab a-all"      onclick="filter('all',this)">Todos</button>
+    <button class="tab"            onclick="filter('samsung',this)">Samsung</button>
+    <button class="tab"            onclick="filter('motorola',this)">Motorola</button>
+    <button class="tab"            onclick="filter('xiaomi',this)">Xiaomi</button>
+    <button class="tab"            onclick="filter('apple',this)">Apple</button>
+  </div>
+</div>
+
+<div class="hint"><div class="hint-dot"></div> Toque em qualquer valor para editar</div>
+
+<div class="content" id="content"></div>
+<div class="footer">* Valores para assistências independentes em Manaus, peças de reposição. Salvo automaticamente no dispositivo.</div>
+
+<script>
+var DATA = [
+  {brand:"samsung", title:"Samsung · Linha A — Entrada / Intermediário", rows:[
+    {name:"Galaxy A05 / A05s / A15 / A16", sub:"Entrada", tela:"R$ 180", bateria:"R$ 80", conector:"R$ 70", tampa:"R$ 60"},
+    {name:"Galaxy A25 / A35 / A55", sub:"Intermediário", tela:"R$ 280", bateria:"R$ 90", conector:"R$ 80", tampa:"R$ 70"},
+  ]},
+  {brand:"samsung", title:"Samsung · Linha M", rows:[
+    {name:"Galaxy M15 / M35 / M55", sub:"Intermediário", tela:"R$ 230", bateria:"R$ 85", conector:"R$ 75", tampa:"R$ 65"},
+  ]},
+  {brand:"samsung", title:"Samsung · Linha S — Premium", rows:[
+    {name:"Galaxy S21 / S22 / S23", sub:"Premium", tela:"R$ 550", bateria:"R$ 130", conector:"R$ 110", tampa:"R$ 90"},
+    {name:"Galaxy S24 / S24+ / S24 Ultra", sub:"Premium", tela:"R$ 750", bateria:"R$ 150", conector:"R$ 130", tampa:"R$ 110"},
+  ]},
+  {brand:"motorola", title:"Motorola · Linha Moto E", rows:[
+    {name:"Moto E13 / E14 / E22", sub:"Entrada", tela:"R$ 150", bateria:"R$ 70", conector:"R$ 65", tampa:"R$ 55"},
+  ]},
+  {brand:"motorola", title:"Motorola · Linha Moto G", rows:[
+    {name:"Moto G04 / G14 / G24", sub:"Entrada / Intermediário", tela:"R$ 200", bateria:"R$ 80", conector:"R$ 70", tampa:"R$ 60"},
+    {name:"Moto G54 / G84 / G Power", sub:"Intermediário", tela:"R$ 310", bateria:"R$ 95", conector:"R$ 85", tampa:"R$ 70"},
+  ]},
+  {brand:"motorola", title:"Motorola · Linha Edge", rows:[
+    {name:"Edge 30 / Edge 40 / Edge 50", sub:"Premium", tela:"R$ 420", bateria:"R$ 110", conector:"R$ 95", tampa:"R$ 80"},
+  ]},
+  {brand:"xiaomi", title:"Xiaomi · Linha Redmi", rows:[
+    {name:"Redmi 12 / Redmi 13 / Redmi A3", sub:"Entrada", tela:"R$ 180", bateria:"R$ 80", conector:"R$ 70", tampa:"R$ 60"},
+  ]},
+  {brand:"xiaomi", title:"Xiaomi · Linha Redmi Note", rows:[
+    {name:"Redmi Note 12 / Note 13", sub:"Intermediário", tela:"R$ 260", bateria:"R$ 90", conector:"R$ 80", tampa:"R$ 65"},
+    {name:"Redmi Note 13 Pro / Note 14", sub:"Intermediário Plus", tela:"R$ 350", bateria:"R$ 100", conector:"R$ 90", tampa:"R$ 75"},
+  ]},
+  {brand:"xiaomi", title:"Xiaomi · Linha POCO", rows:[
+    {name:"POCO M6 / POCO X6 / POCO F6", sub:"Intermediário / Premium", tela:"R$ 300", bateria:"R$ 95", conector:"R$ 85", tampa:"R$ 70"},
+  ]},
+  {brand:"apple", title:"Apple · iPhone 8 a XR", rows:[
+    {name:"iPhone 8 / X / XS / XS Max", sub:"Linha legado", tela:"R$ 350", bateria:"R$ 130", conector:"R$ 120", tampa:"R$ 100"},
+    {name:"iPhone XR", sub:"Linha legado", tela:"R$ 300", bateria:"R$ 120", conector:"R$ 110", tampa:"R$ 90"},
+  ]},
+  {brand:"apple", title:"Apple · iPhone 11 e 12", rows:[
+    {name:"iPhone 11 / 11 Pro / 11 Pro Max", sub:"Intermediário", tela:"R$ 420", bateria:"R$ 140", conector:"R$ 130", tampa:"R$ 110"},
+    {name:"iPhone 12 / 12 Mini / 12 Pro / 12 Pro Max", sub:"Intermediário", tela:"R$ 550", bateria:"R$ 150", conector:"R$ 140", tampa:"R$ 120"},
+  ]},
+  {brand:"apple", title:"Apple · iPhone 13 e 14", rows:[
+    {name:"iPhone 13 / 13 Mini / 13 Pro / 13 Pro Max", sub:"Linha atual", tela:"R$ 700", bateria:"R$ 160", conector:"R$ 150", tampa:"R$ 130"},
+    {name:"iPhone 14 / 14 Plus / 14 Pro / 14 Pro Max", sub:"Linha atual", tela:"R$ 850", bateria:"R$ 170", conector:"R$ 160", tampa:"R$ 140"},
+  ]},
+];
+
+var FIELDS = [
+  {key:"tela", label:"Troca de Tela"},
+  {key:"bateria", label:"Bateria"},
+  {key:"conector", label:"Conector"},
+  {key:"tampa", label:"Tampa"},
+];
+
+var stored = {};
+try { stored = JSON.parse(localStorage.getItem("tp_v3") || "{}"); } catch(e){}
+
+function skey(si, ri, f){ return si+"_"+ri+"_"+f; }
+function getv(si, ri, f){
+  var k = skey(si,ri,f);
+  return stored[k] !== undefined ? stored[k] : DATA[si].rows[ri][f];
+}
+
+var saveTimer;
+function changed(si, ri, f, el){
+  stored[skey(si,ri,f)] = el.value;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    try { localStorage.setItem("tp_v3", JSON.stringify(stored)); } catch(e){}
+    var s = document.getElementById("saved");
+    s.classList.add("on");
+    setTimeout(function(){ s.classList.remove("on"); }, 2000);
+  }, 500);
+}
+
+function render(){
+  var c = document.getElementById("content");
+  c.innerHTML = "";
+  DATA.forEach(function(sec, si){
+    var card = document.createElement("div");
+    card.className = "card b-"+sec.brand;
+    card.dataset.brand = sec.brand;
+    var html = '<div class="card-title"><div class="dot"></div>'+sec.title+'</div>';
+    sec.rows.forEach(function(row, ri){
+      html += '<div class="row-wrap"><div class="row-top"><div class="row-name">'+row.name+'</div><div class="row-sub">'+row.sub+'</div></div><div class="grid">';
+      FIELDS.forEach(function(f){
+        var v = getv(si, ri, f.key);
+        html += '<div class="cell"><div class="cell-label">'+f.label+'</div>'
+          +'<input type="text" inputmode="decimal" value="'+v+'" '
+          +'onchange="changed('+si+','+ri+',\''+f.key+'\',this)" '
+          +'oninput="changed('+si+','+ri+',\''+f.key+'\',this)"></div>';
+      });
+      html += '</div></div>';
+    });
+    card.innerHTML = html;
+    c.appendChild(card);
+  });
+}
+
+function filter(brand, btn){
+  var tabs = document.querySelectorAll(".tab");
+  tabs.forEach(function(t){ t.className = "tab"; });
+  btn.className = "tab a-"+brand;
+  document.querySelectorAll(".card").forEach(function(c){
+    c.classList.toggle("hidden", brand !== "all" && c.dataset.brand !== brand);
+  });
+}
+
+render();
+</script>
+</body>
+</html>
